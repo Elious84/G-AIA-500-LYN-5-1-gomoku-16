@@ -1,0 +1,21 @@
+# Compiled Object files
+*.o
+*.obj
+
+# Executables
+pbrain-gomoku-ai
+
+# Temporary files
+*~
+*.swp
+*.swo
+.*.swp
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-*
+
+# OS files
+.DS_Store
+Thumbs.db
