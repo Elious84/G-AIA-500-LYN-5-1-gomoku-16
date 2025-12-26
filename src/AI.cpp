@@ -198,7 +198,7 @@ int AI::evaluatePosition(int x, int y, int player) {
 
     // Double menace = très dangereux
     if (threats >= 2) {
-        score += 50000;
+        score += 30000;
     }
     return score;
 }
@@ -252,13 +252,13 @@ int AI::evaluateLine(int count, int openEnds) {
 
     switch (count) {
         case 4:
-            return openEnds == 2 ? 100000 : 15000;
+            return openEnds == 2 ? 80000 : 12000;
         case 3:
-            return openEnds == 2 ? 15000 : 2000;
+            return openEnds == 2 ? 10000 : 1500;
         case 2:
-            return openEnds == 2 ? 800 : 150;
+            return openEnds == 2 ? 600 : 120;
         case 1:
-            return openEnds == 2 ? 15 : 2;
+            return openEnds == 2 ? 12 : 2;
         default:
             return 0;
     }
