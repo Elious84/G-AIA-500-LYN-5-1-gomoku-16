@@ -36,12 +36,22 @@ Move AI::getBestMove() {
         return Move();
     }
 
+    // Move ordering: trier par score
+    std::vector<std::pair<int, Move>> scoredMoves;
+    for (const Move& move : moves) {
+        int score = evaluatePosition(move.x, move.y, myPlayer);
+        scoredMoves.push_back({score, move});
+    }
+    std::sort(scoredMoves.begin(), scoredMoves.end(),
+              [](const auto& a, const auto& b) { return a.first > b.first; });
+
     Move bestMove;
     int bestScore = std::numeric_limits<int>::min();
 
-    std::cerr << "DEBUG: Evaluating " << moves.size() << " moves with minimax..." << std::endl;
+    std::cerr << "DEBUG: Evaluating " << scoredMoves.size() << " moves with minimax..." << std::endl;
 
-    for (const Move& move : moves) {
+    for (const auto& sm : scoredMoves) {
+        const Move& move = sm.second;
         board.makeMove(move.x, move.y, myPlayer);
         int score = minimax(MAX_DEPTH - 1, std::numeric_limits<int>::min(),
                            std::numeric_limits<int>::max(), false);
@@ -142,13 +152,16 @@ Move AI::findBlockingMove() {
 
 Move AI::findThreatMove() {
     std::vector<Move> moves = board.getRelevantMoves();
+    int bestScore = 0;
+    Move bestMove;
     for (const Move& move : moves) {
         int score = evaluatePosition(move.x, move.y, myPlayer);
-        if (score > 5000) {
-            return move;
+        if (score > bestScore && score > 10000) {
+            bestScore = score;
+            bestMove = move;
         }
     }
-    return Move();
+    return bestMove;
 }
 
 int AI::evaluateBoard() {
@@ -169,11 +182,23 @@ int AI::evaluatePosition(int x, int y, int player) {
     int score = 0;
     int dx[] = {1, 0, 1, 1};
     int dy[] = {0, 1, 1, -1};
+    int threats = 0;
 
     for (int dir = 0; dir < 4; dir++) {
         int openEnds = 0;
         int count = countPattern(x, y, dx[dir], dy[dir], player, openEnds);
-        score += evaluateLine(count, openEnds);
+        int lineScore = evaluateLine(count, openEnds);
+        score += lineScore;
+
+        // Compter les menaces (3 ouvert ou 4)
+        if ((count == 3 && openEnds == 2) || count == 4) {
+            threats++;
+        }
+    }
+
+    // Double menace = très dangereux
+    if (threats >= 2) {
+        score += 50000;
     }
     return score;
 }
@@ -221,20 +246,19 @@ int AI::evaluateLine(int count, int openEnds) {
     if (count >= 5) {
         return WIN_SCORE;
     }
-
     if (openEnds == 0) {
         return 0;
     }
 
     switch (count) {
         case 4:
-            return openEnds == 2 ? 50000 : 10000;
+            return openEnds == 2 ? 100000 : 15000;
         case 3:
-            return openEnds == 2 ? 7000 : 1000;
+            return openEnds == 2 ? 15000 : 2000;
         case 2:
-            return openEnds == 2 ? 500 : 100;
+            return openEnds == 2 ? 800 : 150;
         case 1:
-            return openEnds == 2 ? 10 : 1;
+            return openEnds == 2 ? 15 : 2;
         default:
             return 0;
     }
