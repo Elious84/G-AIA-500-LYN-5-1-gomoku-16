@@ -10,7 +10,10 @@ NAME	= pbrain-gomoku-ai
 SRC		= src/main.cpp \
 		  src/Board.cpp \
 		  src/AI.cpp \
-		  src/Protocol.cpp
+		  src/Protocol.cpp \
+		  src/Pattern.cpp \
+		  src/Threat.cpp \
+		  src/ThreatSpaceSearch.cpp
 
 OBJ		= $(SRC:.cpp=.o)
 

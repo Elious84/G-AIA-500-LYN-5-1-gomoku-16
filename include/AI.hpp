@@ -3,6 +3,7 @@
 
 #include "Board.hpp"
 #include "Move.hpp"
+#include "ThreatSpaceSearch.hpp"
 #include <limits>
 #include <chrono>
 
@@ -11,19 +12,7 @@ private:
     Board& board;
     int myPlayer;
     int opponentPlayer;
-
-    static const int WIN_SCORE = 1000000;
-    static const int MAX_DEPTH = 4;
-
-    int minimax(int depth, int alpha, int beta, bool isMaximizing);
-    int evaluateBoard();
-    int evaluateLine(int count, int openEnds);
-    int evaluatePosition(int x, int y, int player);
-    int countPattern(int x, int y, int dx, int dy, int player, int& openEnds);
-
-    Move findWinningMove();
-    Move findBlockingMove();
-    Move findThreatMove();
+    ThreatSpaceSearch tss;
 
 public:
     AI(Board& board, int myPlayer);
