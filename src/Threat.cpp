@@ -120,8 +120,9 @@ std::vector<Threat> ThreatGenerator::generateFourThreats(int player) {
 std::vector<Move> ThreatGenerator::generateDefenses(const Threat& threat, int defender) {
     std::vector<Move> defenses;
 
-    // Pour un FIVE, pas de défense possible
+    // Pour un FIVE (coup gagnant), la seule défense est de jouer CE coup
     if (threat.type == FIVE) {
+        defenses.push_back(threat.move);
         return defenses;
     }
 

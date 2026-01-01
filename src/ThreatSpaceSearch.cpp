@@ -69,7 +69,9 @@ Move ThreatSpaceSearch::findBestMove() {
         if (isTimeUp()) break;
 
         board.makeMove(move.x, move.y, myPlayer);
-        int score = -alphaBeta(searchDepth, std::numeric_limits<int>::min(), std::numeric_limits<int>::max(), false);
+        // Après notre coup, c'est au tour de l'adversaire de maximiser SON score
+        // On inverse donc le résultat
+        int score = -alphaBeta(searchDepth, std::numeric_limits<int>::min(), std::numeric_limits<int>::max(), true);
         board.undoMove(move.x, move.y);
 
         if (score > bestScore) {
@@ -101,6 +103,7 @@ Move ThreatSpaceSearch::findBlockingMove() {
     ThreatGenerator generator(board, detector);
 
     auto opponentThreats = generator.generateWinningThreats(opponentPlayer);
+
     if (!opponentThreats.empty()) {
         // Bloque la menace la plus dangereuse
         Move defense = generator.findBestDefense(opponentThreats[0], myPlayer);
@@ -314,6 +317,7 @@ int ThreatSpaceSearch::alphaBeta(int depth, int alpha, int beta, bool isMaximizi
                 return 10000000 + depth;
             }
 
+            // Après le coup du maximizer, c'est au tour du minimizer
             int score = alphaBeta(depth - 1, alpha, beta, false);
             board.undoMove(move.x, move.y);
 
@@ -335,6 +339,7 @@ int ThreatSpaceSearch::alphaBeta(int depth, int alpha, int beta, bool isMaximizi
                 return -10000000 - depth;
             }
 
+            // Après le coup du minimizer, c'est au tour du maximizer
             int score = alphaBeta(depth - 1, alpha, beta, true);
             board.undoMove(move.x, move.y);
 
