@@ -1,6 +1,7 @@
 #include "../include/Protocol.hpp"
 #include "../include/AI.hpp"
 #include <sstream>
+#include <cstdlib>
 
 Protocol::Protocol(Board& board) : board(board), brainName("GomokuAI"), currentPlayer(Board::PLAYER1) {}
 
@@ -67,15 +68,21 @@ void Protocol::handleTurn(const std::string& coords) {
 
     board.makeMove(opponentMove.x, opponentMove.y, Board::PLAYER2);
 
-    AI ai(board, Board::PLAYER1);
-    Move myMove = ai.getBestMove();
-    if (!myMove.isValid()) {
-        log("ERROR: No valid move found");
-        return;
-    }
+    try {
+        AI ai(board, Board::PLAYER1);
+        Move myMove = ai.getBestMove();
+        if (!myMove.isValid()) {
+            log("ERROR: No valid move found");
+            return;
+        }
 
-    board.makeMove(myMove.x, myMove.y, Board::PLAYER1);
-    sendMove(myMove);
+        board.makeMove(myMove.x, myMove.y, Board::PLAYER1);
+        sendMove(myMove);
+    } catch (const std::exception& e) {
+        log("ERROR: Exception in AI: " + std::string(e.what()));
+    } catch (...) {
+        log("ERROR: Unknown exception in AI");
+    }
 }
 
 void Protocol::handleBegin() {
@@ -104,11 +111,19 @@ void Protocol::handleBoard() {
         }
     }
 
-    AI ai(board, Board::PLAYER1);
-    Move myMove = ai.getBestMove();
-    if (myMove.isValid()) {
-        board.makeMove(myMove.x, myMove.y, Board::PLAYER1);
-        sendMove(myMove);
+    try {
+        AI ai(board, Board::PLAYER1);
+        Move myMove = ai.getBestMove();
+        if (myMove.isValid()) {
+            board.makeMove(myMove.x, myMove.y, Board::PLAYER1);
+            sendMove(myMove);
+        } else {
+            log("ERROR: AI returned invalid move");
+        }
+    } catch (const std::exception& e) {
+        log("ERROR: Exception in AI: " + std::string(e.what()));
+    } catch (...) {
+        log("ERROR: Unknown exception in AI");
     }
 }
 
@@ -122,6 +137,7 @@ void Protocol::handleAbout() {
 
 void Protocol::handleEnd() {
     log("Game ended");
+    exit(0);
 }
 
 Move Protocol::parseCoords(const std::string& coords) {
