@@ -40,7 +40,7 @@ Move AI::getBestMove() {
     Move bestMove;
     int bestScore = std::numeric_limits<int>::min();
 
-    for (int depth = 1; depth <= 8; depth++) {
+    for (int depth = 1; depth <= 11; depth++) {
         if (isTimeUp()) break;
 
         int score = alphaBeta(depth, std::numeric_limits<int>::min(),
