@@ -111,6 +111,8 @@ void Protocol::handleBoard() {
         }
     }
 
+    std::cout << "OK" << std::endl;
+
     try {
         AI ai(board, Board::PLAYER1);
         Move myMove = ai.getBestMove();
