@@ -3,9 +3,9 @@
 #include <iostream>
 
 int main() {
-    std::ios_base::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    std::cout.setf(std::ios::unitbuf);
+    std::cout << std::unitbuf;
+    std::cerr << std::unitbuf;
 
     Board board;
     Protocol protocol(board);
