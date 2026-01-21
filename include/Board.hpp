@@ -21,6 +21,7 @@ public:
     void reset();
     bool isValidMove(int x, int y) const;
     void makeMove(int x, int y, int player);
+    void setCell(int x, int y, int player);  // Force placement (for BOARD command)
     void undoMove(int x, int y);
     int getCell(int x, int y) const;
 
