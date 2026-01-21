@@ -104,9 +104,19 @@ void Protocol::handleBoard() {
         int x, y, field;
         char comma;
         if (iss >> x >> comma >> y >> comma >> field) {
-            if (board.isValidMove(x, y)) {
+            // field: 1 = own stone (PLAYER1), 2 = opponent's stone (PLAYER2), 3 = winning/forbidden (renju)
+            if (field == 1 || field == 2) {
+                // In BOARD command, we can receive moves in any order, so we force placement
+                // without checking if cell is empty (setCell handles this)
                 int player = (field == 1) ? Board::PLAYER1 : Board::PLAYER2;
-                board.makeMove(x, y, player);
+                board.setCell(x, y, player);
+            } else if (field == 3) {
+                // field == 3: stone is part of winning line or forbidden (renju rules)
+                // For standard Gomoku, we can treat it as a normal stone (PLAYER1 or PLAYER2)
+                // or ignore it depending on game rules. Here we'll log it but skip it.
+                log("WARNING: field == 3 (winning/forbidden stone) at " + std::to_string(x) + "," + std::to_string(y));
+            } else {
+                log("ERROR: Invalid field value: " + std::to_string(field) + " (expected 1, 2, or 3)");
             }
         }
     }

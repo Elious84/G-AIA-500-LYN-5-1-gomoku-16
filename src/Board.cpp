@@ -23,6 +23,16 @@ void Board::makeMove(int x, int y, int player) {
     }
 }
 
+void Board::setCell(int x, int y, int player) {
+    // Force placement without checking if cell is empty (for BOARD command)
+    if (x >= 0 && x < SIZE && y >= 0 && y < SIZE) {
+        if (grid[y][x] == EMPTY) {
+            moveCount++;
+        }
+        grid[y][x] = player;
+    }
+}
+
 void Board::undoMove(int x, int y) {
     if (x >= 0 && x < SIZE && y >= 0 && y < SIZE && grid[y][x] != EMPTY) {
         grid[y][x] = EMPTY;
